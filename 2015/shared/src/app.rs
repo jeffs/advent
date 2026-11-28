@@ -71,6 +71,10 @@ pub struct Model {
     ///
     /// This is the answer to part 1 once `index == input.len()`.
     floor: i32,
+    /// The value of `index` that first brings Santa to the basement.
+    ///
+    /// This is the answer to part 2 once `index == input.len()`.
+    basement_index: Option<usize>,
     /// How many directions to process per animation frame.
     speed: usize,
 }
@@ -115,6 +119,7 @@ pub struct ViewModel {
     ///
     /// When `index == input.len()`, this is the answer to part 1.
     pub floor: i32,
+    pub basement_index: Option<usize>,
     /// Directions to process per frame ([`Effect::RenderFrame`] resolution).
     pub speed: usize,
 }
@@ -140,9 +145,8 @@ fn update_input(input: &str, model: &mut Model) -> Command<Effect, Event> {
     let already_animating = model.needs_step();
     *model = Model {
         directions,
-        index: 0,
-        floor: 0,
         speed: 1,
+        ..Model::default()
     };
     if already_animating {
         render()
@@ -176,6 +180,7 @@ impl App for Day1 {
             index: model.index,
             input: model.directions.iter().map(Direction::to_char).collect(),
             floor: model.floor,
+            basement_index: model.basement_index,
             speed: model.speed,
         }
     }

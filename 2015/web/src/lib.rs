@@ -2,7 +2,7 @@ mod core;
 
 use leptos::{
     ev,
-    html::{self, div, h1, h2, label, progress, section, span, textarea},
+    html::{self, h1, h2, progress, section, span, textarea},
     prelude::*,
 };
 
