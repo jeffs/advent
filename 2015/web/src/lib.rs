@@ -52,6 +52,7 @@ fn row(label: &'static str, child: impl IntoView) -> impl IntoView {
         .child((span().child((label, ":")), child))
 }
 
+#[must_use]
 pub fn root() -> impl IntoView {
     let ctx = Context::new();
     let view = ctx.view();

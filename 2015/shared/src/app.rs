@@ -45,7 +45,7 @@ pub enum Direction {
 }
 
 impl Direction {
-    fn from_char(c: char) -> Option<Self> {
+    const fn from_char(c: char) -> Option<Self> {
         Some(match c {
             '(' => Self::Up,
             ')' => Self::Down,
@@ -53,7 +53,7 @@ impl Direction {
         })
     }
 
-    fn to_char(&self) -> char {
+    const fn to_char(&self) -> char {
         match self {
             Self::Up => '(',
             Self::Down => ')',
@@ -83,7 +83,7 @@ impl Model {
     /// Returns true until we finish solving part 1.
     ///
     /// After that, the answer to part 1 is in [`Self::floor`].
-    fn needs_step(&self) -> bool {
+    const fn needs_step(&self) -> bool {
         self.index < self.directions.len()
     }
 
@@ -102,7 +102,7 @@ impl Model {
     /// Processes `self.speed` directions.
     fn advance(&mut self) {
         for _ in 0..self.speed {
-            self.step()
+            self.step();
         }
     }
 }
