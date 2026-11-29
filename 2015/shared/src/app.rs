@@ -187,7 +187,7 @@ impl App for Day1 {
 }
 
 #[cfg(test)]
-mod test {
+mod tests {
     use super::*;
 
     /// Resolves animation frames. Render is a no-op.

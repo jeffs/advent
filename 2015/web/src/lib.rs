@@ -17,9 +17,9 @@ fn input_textarea(ctx: Context, input: Memo<String>) -> impl IntoView {
         .autofocus(true)
         .prop("value", input)
         .on(ev::input, move |event| {
-            // Send the input to the core, and Don't let the controlled
-            // component update itself.
+            // Send the input to the core.
             ctx.update(Event::Input(event_target_value(&event)));
+            // Don't let the controlled component update itself.
             if let Some(element) = node.get_untracked() {
                 element.set_value(&input.get_untracked());
             }
