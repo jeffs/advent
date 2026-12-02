@@ -47,6 +47,18 @@ impl Color {
         };
         minuend - this_offset
     }
+
+    const fn farthest(self) -> [Self; Self::LEN] {
+        use Color::{B, G, O, R, V, Y};
+        match self {
+            R => [R, V, B, G, Y, O],
+            O => [O, R, V, B, G, Y],
+            Y => [Y, O, R, V, B, G],
+            G => [G, Y, O, R, V, B],
+            B => [B, G, Y, O, R, V],
+            V => [V, B, G, Y, O, R],
+        }
+    }
 }
 
 /// Converts the input characters to [`Color`]s.
@@ -78,14 +90,17 @@ fn count(input: &[Color]) -> HashMap<Color, usize> {
 
 #[must_use]
 pub fn solve_part2(input: &[Color]) -> usize {
-    let _counts = count(input);
-
-    let rearranged = Vec::new();
-    for _c in input {
-        todo!();
+    let mut answer = 0;
+    let mut counts = count(input);
+    let mut last = Color::R;
+    while let Some(found) = last.farthest().into_iter().find(|k| {
+        counts
+            .get_mut(k)
+            .is_some_and(|v| mem::replace(v, v.saturating_sub(1)) > 0)
+    }) {
+        answer += mem::replace(&mut last, found).distance_to(found);
     }
-
-    solve_part1(&rearranged)
+    answer
 }
 
 #[cfg(test)]
