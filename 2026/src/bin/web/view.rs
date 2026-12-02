@@ -1,6 +1,6 @@
 use leptos::{
     ev,
-    html::{self, h1, h2, header, main, span, textarea},
+    html::{self, h1, h2, h3, header, main, span, textarea},
     prelude::*,
 };
 
@@ -54,7 +54,7 @@ fn row(label: &'static str, child: impl IntoView) -> impl IntoView {
 }
 
 fn section(title: &str, child: impl IntoView) -> impl IntoView {
-    html::section().child((h2().child(title), child))
+    html::section().child((h3().child(title), child))
 }
 
 pub fn root() -> impl IntoView {
@@ -62,6 +62,7 @@ pub fn root() -> impl IntoView {
     (
         header().child(h1().child("Advent of Code 2026")),
         main().child((
+            h2().child("Day 1"),
             section("Input", day1_input(ctx.clone())),
             section(
                 "Output",
