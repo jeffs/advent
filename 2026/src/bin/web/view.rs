@@ -1,6 +1,6 @@
 use leptos::{
     ev,
-    html::{self, h1, h2, h3, header, main, span, textarea},
+    html::{self, article, h1, h2, h3, header, main, span, textarea},
     prelude::*,
 };
 
@@ -27,23 +27,15 @@ fn day1_input(ctx: Context) -> impl IntoView + use<> {
     })
 }
 
-fn part1_output(ctx: &Context) -> impl IntoView + use<> {
-    let answer = ctx.part1_answer.read_only();
-    span().child(move || {
+fn output(answer: ReadSignal<Option<day1::Output>>) -> impl IntoView + use<> {
+    html::output().child(move || {
         let answer = answer.read();
         let answer = (*answer)?;
-        let expansion = answer.map(|id| id.to_string()).join(" * ");
-        Some(format!("{} = {expansion}", day1::render(answer)))
-    })
-}
-
-fn part2_output(ctx: &Context) -> impl IntoView + use<> {
-    let answer = ctx.part2_answer.read_only();
-    span().child(move || {
-        let answer = answer.read();
-        let answer = (*answer)?;
-        let expansion = answer.map(|id| id.to_string()).join(" * ");
-        Some(format!("{} = {expansion}", day1::render(answer)))
+        Some((
+            span().class("answer").child(day1::render(answer)),
+            " = ",
+            answer.map(|id| id.to_string()).join(" * "),
+        ))
     })
 }
 
@@ -61,16 +53,16 @@ pub fn root() -> impl IntoView {
     let ctx = Context::default();
     (
         header().child(h1().child("Advent of Code 2026")),
-        main().child((
+        main().child(article().child((
             h2().child("Day 1"),
             section("Input", day1_input(ctx.clone())),
             section(
                 "Output",
                 (
-                    row("Part 1", part1_output(&ctx)),
-                    row("Part 2", part2_output(&ctx)),
+                    row("Part 1", output(ctx.part1_answer.read_only())),
+                    row("Part 2", output(ctx.part2_answer.read_only())),
                 ),
             ),
-        )),
+        ))),
     )
 }

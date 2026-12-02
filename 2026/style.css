@@ -22,10 +22,15 @@ header {
 }
 
 main {
+  margin: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+article {
   border: 2px solid gray;
   border-radius: 10px;
-  flex: 1;
-  margin: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -50,10 +55,14 @@ section {
   display: flex;
 
   > :first-child {
-    width: 6em;
+    width: 4em;
   }
 
   > :not(:first-child) {
     flex: 1
   }
+}
+
+.answer {
+  font-weight: bold;
 }
