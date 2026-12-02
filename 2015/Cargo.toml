@@ -4,6 +4,7 @@ members = ["shared", "web"]
 
 [workspace.package]
 edition = "2024"
+rust-version = "1.100"
 
 [workspace.dependencies]
 console_error_panic_hook = "0.1.7"

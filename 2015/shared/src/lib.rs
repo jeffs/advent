@@ -1,4 +1,5 @@
 mod app;
 
 pub use app::*;
-pub use crux_core::Core;
+
+pub type Core = crux_core::Core<App>;

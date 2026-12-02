@@ -20,7 +20,7 @@ fn log_level() -> Result<log::Level, String> {
     }
 }
 
-/// Iniializes the `console_log` crate.
+/// Initializes the `console_log` crate.
 fn init_console_log(level: log::Level) {
     if let Err(err) = console_log::init_with_level(level) {
         // Scream into the void.
