@@ -8,5 +8,7 @@ fn main() {
     let input = input.trim_end();
     let input = day2::parse(input).expect("parsing input");
     println!("{}", day2::solve_part1(&input));
-    println!("{}", day2::solve_part2(&input));
+
+    let day2::Part2Output { colors, distance } = day2::solve_part2(&input);
+    println!("{distance} = {}", day2::render(&colors));
 }

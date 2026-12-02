@@ -1,6 +1,6 @@
-use std::{collections::HashMap, mem};
+use std::{collections::HashMap, fmt::Write, mem};
 
-#[derive(Clone, Copy, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
 pub enum Color {
     R,
     O,
@@ -61,6 +61,15 @@ impl Color {
     }
 }
 
+#[must_use]
+pub fn render(colors: &[Color]) -> String {
+    let mut s = String::new();
+    for c in colors {
+        write!(s, "{c:?}").unwrap_or_else(|e| unreachable!("writing to string: {e}"));
+    }
+    s.to_lowercase()
+}
+
 /// Converts the input characters to [`Color`]s.
 ///
 /// # Errors
@@ -88,19 +97,29 @@ fn count(input: &[Color]) -> HashMap<Color, usize> {
     counts
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Part2Output {
+    pub colors: Vec<Color>,
+    pub distance: usize,
+}
+
 #[must_use]
-pub fn solve_part2(input: &[Color]) -> usize {
-    let mut answer = 0;
+pub fn solve_part2(input: &[Color]) -> Part2Output {
     let mut counts = count(input);
     let mut last = Color::R;
+    let mut colors = vec![]; // rearranged
     while let Some(found) = last.farthest().into_iter().find(|k| {
         counts
             .get_mut(k)
             .is_some_and(|v| mem::replace(v, v.saturating_sub(1)) > 0)
     }) {
-        answer += mem::replace(&mut last, found).distance_to(found);
+        colors.push(found);
+        last = found;
     }
-    answer
+    Part2Output {
+        distance: solve_part1(&colors),
+        colors,
+    }
 }
 
 #[cfg(test)]
@@ -122,6 +141,15 @@ mod tests {
 
     #[test]
     fn solve_part2_works() {
+        for (input, want) in
+            [("rybryb", "rrbbyy", 32), ("vrvbvg", "rvvvbg", 33)].map(|(input, colors, distance)| {
+                let colors = parse(colors).unwrap();
+                (parse(input).unwrap(), Part2Output { colors, distance })
+            })
+        {
+            assert_eq!(solve_part2(&input), want);
+        }
+
         for (input, want) in [
             ("rybryb", 32),
             ("vrvbvg", 33),
@@ -129,7 +157,7 @@ mod tests {
             ("roygbvroygbvroygbv", 103),
         ] {
             let input = parse(input).unwrap();
-            assert_eq!(solve_part2(&input), want);
+            assert_eq!(solve_part2(&input).distance, want);
         }
     }
 }

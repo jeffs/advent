@@ -1,6 +1,6 @@
 use leptos::{
     ev,
-    html::{self, h2, span, textarea},
+    html::{self, h2, output, span, textarea},
     prelude::*,
 };
 
@@ -11,7 +11,7 @@ use super::{row, section};
 #[derive(Clone, Copy, Default)]
 struct Context {
     part1_answer: RwSignal<Option<usize>>,
-    part2_answer: RwSignal<Option<usize>>,
+    part2_answer: RwSignal<Option<day2::Part2Output>>,
 }
 
 impl Context {
@@ -29,10 +29,21 @@ fn input(ctx: Context) -> impl IntoView {
     })
 }
 
-fn output(answer: ReadSignal<Option<usize>>) -> impl IntoView {
-    html::output().child(move || {
+fn part1_output(answer: ReadSignal<Option<usize>>) -> impl IntoView {
+    output().child(move || {
         let answer = answer.get()?;
         Some(span().class("answer").child(answer))
+    })
+}
+
+fn part2_output(answer: ReadSignal<Option<day2::Part2Output>>) -> impl IntoView {
+    output().child(move || {
+        let day2::Part2Output { colors, distance } = answer.get()?;
+        Some((
+            span().class("answer").child(distance),
+            " = ",
+            day2::render(&colors),
+        ))
     })
 }
 
@@ -44,8 +55,8 @@ pub fn article() -> impl IntoView {
         section(
             "Output",
             (
-                row("Part 1", output(ctx.part1_answer.read_only())),
-                row("Part 2", output(ctx.part2_answer.read_only())),
+                row("Part 1", part1_output(ctx.part1_answer.read_only())),
+                row("Part 2", part2_output(ctx.part2_answer.read_only())),
             ),
         ),
     ))

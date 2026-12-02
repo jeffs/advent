@@ -31,7 +31,7 @@ fn input(ctx: Context) -> impl IntoView + use<> {
 
 fn output(answer: ReadSignal<Option<day1::Output>>) -> impl IntoView + use<> {
     html::output().child(move || {
-        let answer = answer.with(|v| *v)?;
+        let answer = answer.get()?;
         Some((
             span().class("answer").child(day1::render(answer)),
             " = ",
