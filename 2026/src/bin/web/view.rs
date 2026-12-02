@@ -1,4 +1,5 @@
 mod day1;
+mod day2;
 
 use leptos::{
     html::{self, h1, h3, header, main, span},
@@ -18,6 +19,6 @@ fn section(title: &str, child: impl IntoView) -> impl IntoView {
 pub fn root() -> impl IntoView {
     (
         header().child(h1().child("Advent of Code 2026")),
-        main().child(day1::article()),
+        main().child((day1::article(), day2::article())),
     )
 }
