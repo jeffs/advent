@@ -1,4 +1,4 @@
-use std::{collections::BTreeMap, num::ParseIntError};
+use std::{collections::HashMap, num::ParseIntError};
 
 const OUTPUT_LEN: usize = 3;
 
@@ -14,7 +14,7 @@ pub fn parse(input: &str) -> Result<Vec<i32>, ParseIntError> {
 
 #[must_use]
 pub fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
-    let mut counts = BTreeMap::<i32, usize>::new();
+    let mut counts = HashMap::<i32, usize>::new();
     for &id in ids {
         *counts.entry(id).or_default() += 1;
     }
