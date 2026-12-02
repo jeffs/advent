@@ -1,0 +1,5 @@
+test *args:
+    cargo nextest run {{args}}
+
+dev *args:
+    trunk serve {{args}}
