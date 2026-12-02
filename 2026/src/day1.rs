@@ -4,10 +4,15 @@ const OUTPUT_LEN: usize = 3;
 
 pub type Output = [i32; OUTPUT_LEN];
 
+/// # Errors
+///
+/// Returns an error unless input is a sequence of whitespace-separated base 10
+/// integers that each fit in `i32`.
 pub fn parse(input: &str) -> Result<Vec<i32>, ParseIntError> {
     input.split_ascii_whitespace().map(str::parse).collect()
 }
 
+#[must_use]
 pub fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
     let mut counts = BTreeMap::<i32, usize>::new();
     for &id in ids {
@@ -18,6 +23,9 @@ pub fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
     counts.iter().map(|&(k, _)| k).collect()
 }
 
+/// # Errors
+///
+/// Returns an error if `ids` is shorter than [`Output`].
 pub fn solve_part1(ids: &[i32]) -> Result<Output, &'static str> {
     sort_by_frequency(ids)
         .last_chunk::<OUTPUT_LEN>()
@@ -25,6 +33,9 @@ pub fn solve_part1(ids: &[i32]) -> Result<Output, &'static str> {
         .copied()
 }
 
+/// # Errors
+///
+/// Returns an error if `ids` is shorter than [`Output`].
 pub fn solve_part2(ids: &[i32]) -> Result<Output, &'static str> {
     sort_by_frequency(ids)
         .first_chunk::<OUTPUT_LEN>()
@@ -32,6 +43,7 @@ pub fn solve_part2(ids: &[i32]) -> Result<Output, &'static str> {
         .copied()
 }
 
+#[must_use]
 pub fn render(out: Output) -> String {
     out.into_iter().product::<i32>().to_string()
 }

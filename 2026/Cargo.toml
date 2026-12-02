@@ -2,6 +2,7 @@
 name = "advent2026"
 version = "0.1.0"
 edition = "2024"
+publish = false
 
 [dependencies]
 console_error_panic_hook = "0.1.7"
@@ -9,3 +10,31 @@ console_log = "1.1.0"
 leptos = { version = "0.8.23", features = ["csr"] }
 log = "0.4.35"
 web-sys = { version = "0.3.107", features = ["Location", "UrlSearchParams", "Window"] }
+
+[lints]
+workspace = true
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# https://rust-lang.github.io/rust-clippy/master/
+[workspace.lints.clippy]
+cargo = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# Most `allow` should be `expect`.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+
+# Not actionable. Run `cargo tree --duplicates` to detect duplicates.
+multiple_crate_versions = "allow"
+
+fn_params_excessive_bools = "warn"
+indexing_slicing = "warn"
+let_underscore_must_use = "warn"
+let_underscore_untyped = "warn"
+redundant_clone = "warn"
+unneeded_field_pattern = "warn"
+wildcard_enum_match_arm = "warn"
+

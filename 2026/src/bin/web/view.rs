@@ -13,24 +13,23 @@ struct Context {
 }
 
 impl Context {
-    fn set_ids(&self, ids: Vec<i32>) {
-        *self.part1_answer.write() = day1::solve_part1(&ids).ok();
-        *self.part2_answer.write() = day1::solve_part2(&ids).ok();
+    fn set_ids(&self, ids: &[i32]) {
+        *self.part1_answer.write() = day1::solve_part1(ids).ok();
+        *self.part2_answer.write() = day1::solve_part2(ids).ok();
     }
 }
 
 fn day1_input(ctx: Context) -> impl IntoView + use<> {
     textarea().on(ev::input, move |event| {
         if let Ok(ids) = day1::parse(&event_target_value(&event)) {
-            ctx.set_ids(ids);
-        };
+            ctx.set_ids(&ids);
+        }
     })
 }
 
 fn output(answer: ReadSignal<Option<day1::Output>>) -> impl IntoView + use<> {
     html::output().child(move || {
-        let answer = answer.read();
-        let answer = (*answer)?;
+        let answer = answer.with(|v| *v)?;
         Some((
             span().class("answer").child(day1::render(answer)),
             " = ",
