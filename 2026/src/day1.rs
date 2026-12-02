@@ -13,7 +13,7 @@ pub fn parse(input: &str) -> Result<Vec<i32>, ParseIntError> {
 }
 
 #[must_use]
-pub fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
+fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
     let mut counts = HashMap::<i32, usize>::new();
     for &id in ids {
         *counts.entry(id).or_default() += 1;

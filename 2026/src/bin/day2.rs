@@ -8,5 +8,6 @@ fn main() {
         .read_to_string(&mut input)
         .expect("reading input");
     let input = input.trim_end();
-    println!("{}", day2::solve_part1(input).expect("solving part 1"));
+    let input = day2::parse(input).expect("parsing input");
+    println!("{}", day2::solve_part1(&input));
 }
