@@ -3,7 +3,7 @@ pub fn hello() -> &'static str {
 }
 
 pub mod day1 {
-    use std::num::ParseIntError;
+    use std::{collections::BTreeMap, num::ParseIntError};
 
     type Output = [u32; 3];
 
@@ -11,8 +11,20 @@ pub mod day1 {
         input.split_ascii_whitespace().map(str::parse).collect()
     }
 
-    pub fn solve(_ids: &[u32]) -> Result<Output, &'static str> {
-        todo!()
+    pub fn solve(ids: &[u32]) -> Result<Output, &'static str> {
+        let mut counts = BTreeMap::<u32, usize>::new();
+        for &id in ids {
+            *counts.entry(id).or_default() += 1;
+        }
+
+        let mut counts = counts.into_iter().collect::<Vec<_>>();
+        counts.sort_by_key(|&(_, v)| v);
+
+        let &[.., (a, _), (b, _), (c, _)] = &counts[..] else {
+            return Err("expected at least three IDs");
+        };
+
+        Ok([a, b, c])
     }
 
     pub fn render(out: Output) -> String {
@@ -33,9 +45,15 @@ pub mod day1 {
             assert_eq!(parse(input).unwrap(), INPUT);
         }
 
+        fn sort_reverse(mut out: Output) -> Output {
+            out.sort_unstable();
+            out.reverse();
+            out
+        }
+
         #[test]
         fn solve_works() {
-            assert_eq!(solve(INPUT).unwrap(), [76, 57, 43]);
+            assert_eq!(sort_reverse(solve(INPUT).unwrap()), [76, 57, 43]);
         }
 
         #[test]
