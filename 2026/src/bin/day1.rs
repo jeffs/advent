@@ -3,13 +3,7 @@ use std::io::{self, Read};
 use advent2026::day1;
 
 fn render(day1::Output { ids, product }: &day1::Output) -> String {
-    format!(
-        "{product} = {}",
-        ids.iter()
-            .map(i32::to_string)
-            .collect::<Vec<_>>()
-            .join(" * ")
-    )
+    format!("{product} = {}", ids.map(|id| id.to_string()).join(" * "))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

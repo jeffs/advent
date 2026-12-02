@@ -35,12 +35,7 @@ fn output(answer: ReadSignal<Option<day1::Output>>) -> impl IntoView + use<> {
         Some((
             span().class("answer").child(answer.product),
             " = ",
-            answer
-                .ids
-                .iter()
-                .map(i32::to_string)
-                .collect::<Vec<_>>()
-                .join(" * "),
+            answer.ids.map(|id| id.to_string()).join(" * "),
         ))
     })
 }
