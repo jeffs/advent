@@ -2,7 +2,23 @@ use std::{collections::HashMap, num::ParseIntError};
 
 const OUTPUT_LEN: usize = 3;
 
-pub type Output = [i32; OUTPUT_LEN];
+#[derive(Clone, Debug)]
+pub struct Output {
+    pub ids: [i32; OUTPUT_LEN],
+    pub product: i32,
+}
+
+impl PartialEq for Output {
+    fn eq(&self, other: &Self) -> bool {
+        self.product == other.product && {
+            let mut these_ids = self.ids;
+            let mut other_ids = other.ids;
+            these_ids.sort_unstable();
+            other_ids.sort_unstable();
+            these_ids == other_ids
+        }
+    }
+}
 
 /// # Errors
 ///
@@ -27,25 +43,24 @@ fn sort_by_frequency(ids: &[i32]) -> Vec<i32> {
 ///
 /// Returns an error if `ids` is shorter than [`Output`].
 pub fn solve_part1(ids: &[i32]) -> Result<Output, &'static str> {
-    sort_by_frequency(ids)
+    let ids = sort_by_frequency(ids)
         .last_chunk::<OUTPUT_LEN>()
         .ok_or("expected at least three IDs")
-        .copied()
+        .copied()?;
+    let product = ids.iter().product();
+    Ok(Output { ids, product })
 }
 
 /// # Errors
 ///
 /// Returns an error if `ids` is shorter than [`Output`].
 pub fn solve_part2(ids: &[i32]) -> Result<Output, &'static str> {
-    sort_by_frequency(ids)
+    let ids = sort_by_frequency(ids)
         .first_chunk::<OUTPUT_LEN>()
         .ok_or("expected at least three IDs")
-        .copied()
-}
-
-#[must_use]
-pub fn render(out: Output) -> String {
-    out.into_iter().product::<i32>().to_string()
+        .copied()?;
+    let product = ids.iter().product();
+    Ok(Output { ids, product })
 }
 
 #[cfg(test)]
@@ -64,20 +79,19 @@ mod tests {
 
     #[test]
     fn solve_part1_works() {
-        let mut got = solve_part1(INPUT).unwrap();
-        got.sort_unstable();
-        assert_eq!(got, [43, 57, 76]);
+        let want = Output {
+            product: 186_276,
+            ids: [76, 57, 43],
+        };
+        assert_eq!(solve_part1(INPUT).unwrap(), want);
     }
 
     #[test]
     fn solve_part2_works() {
-        let mut got = solve_part2(INPUT).unwrap();
-        got.sort_unstable();
-        assert_eq!(got, [45, 55, 78]);
-    }
-
-    #[test]
-    fn render_works() {
-        assert_eq!(render([76, 57, 43]), "186276");
+        let want = Output {
+            product: 193_050,
+            ids: [45, 78, 55],
+        };
+        assert_eq!(solve_part2(INPUT).unwrap(), want);
     }
 }
