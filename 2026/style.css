@@ -24,36 +24,45 @@ header {
 main {
   border: 2px solid gray;
   border-radius: 10px;
-  padding: 20px;
   flex: 1;
   margin: 20px;
-  text-align: center;
-}
-
-.output {
   display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+section {
+  border: 2px solid gray;
+  border-radius: 10px;
+  padding: 20px;
+  flex: 1;
+  margin: 0px 20px;
+
+  display: flex;
+  flex-direction: column;
+
+  > :not(:first-child) {
+    margin-top: 16px;
+  }
+}
+
+
+section:first-child {
+  margin-top: 20px;
+}
+
+section:last-child {
   margin-bottom: 20px;
-  text-align: center;
-  justify-content: space-around;
 }
 
-button {
-  color: white;
-  padding: 8px 16px;
-  width: 8em;
-}
+.row {
+  display: flex;
 
-button:nth-child(1) {
-  background-color: darkred;
-  border-radius: 8px 0px 0px 8px;
-}
+  > :first-child {
+    width: 6em;
+  }
 
-button:nth-child(2) {
-  background-color: black;
-  border-radius: 0px;
-}
-
-button:nth-child(3) {
-  background-color: darkgreen;
-  border-radius: 0px 8px 8px 0px;
+  > :not(:first-child) {
+    flex: 1
+  }
 }

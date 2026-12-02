@@ -1,16 +1,4 @@
-use leptos::{
-    html::{self, h1, header},
-    prelude::*,
-};
-
-use advent2026::hello;
-
-fn root() -> impl IntoView {
-    (
-        header().child(h1().child("Advent of Code 2026")),
-        html::main().child(hello()),
-    )
-}
+mod view;
 
 /// Returns the value of the named query parameter.
 fn url_param(name: &str) -> Option<String> {
@@ -45,5 +33,5 @@ fn init_console_log(level: log::Level) {
 fn main() {
     console_error_panic_hook::set_once();
     init_console_log(log_level().expect("bad log level"));
-    leptos::mount::mount_to_body(root);
+    leptos::mount::mount_to_body(view::root);
 }
