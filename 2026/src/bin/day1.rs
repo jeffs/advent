@@ -6,8 +6,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = String::new();
     io::stdin().read_to_string(&mut input)?;
     let input = day1::parse(&input)?;
-    let answer = day1::solve(&input)?;
-    let answer = day1::render(answer);
-    println!("{answer}");
+    println!("{}", day1::render(day1::solve_part1(&input)?));
+    println!("{}", day1::render(day1::solve_part2(&input)?));
     Ok(())
 }

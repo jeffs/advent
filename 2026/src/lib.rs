@@ -5,26 +5,36 @@ pub fn hello() -> &'static str {
 pub mod day1 {
     use std::{collections::BTreeMap, num::ParseIntError};
 
-    type Output = [u32; 3];
+    const OUTPUT_LEN: usize = 3;
+
+    type Output = [u32; OUTPUT_LEN];
 
     pub fn parse(input: &str) -> Result<Vec<u32>, ParseIntError> {
         input.split_ascii_whitespace().map(str::parse).collect()
     }
 
-    pub fn solve(ids: &[u32]) -> Result<Output, &'static str> {
+    pub fn sort_by_frequency(ids: &[u32]) -> Vec<u32> {
         let mut counts = BTreeMap::<u32, usize>::new();
         for &id in ids {
             *counts.entry(id).or_default() += 1;
         }
-
         let mut counts = counts.into_iter().collect::<Vec<_>>();
         counts.sort_by_key(|&(_, v)| v);
+        counts.iter().map(|&(k, _)| k).collect()
+    }
 
-        let &[.., (a, _), (b, _), (c, _)] = &counts[..] else {
-            return Err("expected at least three IDs");
-        };
+    pub fn solve_part1(ids: &[u32]) -> Result<Output, &'static str> {
+        sort_by_frequency(ids)
+            .last_chunk::<OUTPUT_LEN>()
+            .ok_or("expected at least three IDs")
+            .copied()
+    }
 
-        Ok([a, b, c])
+    pub fn solve_part2(ids: &[u32]) -> Result<Output, &'static str> {
+        sort_by_frequency(ids)
+            .first_chunk::<OUTPUT_LEN>()
+            .ok_or("expected at least three IDs")
+            .copied()
     }
 
     pub fn render(out: Output) -> String {
@@ -45,15 +55,18 @@ pub mod day1 {
             assert_eq!(parse(input).unwrap(), INPUT);
         }
 
-        fn sort_reverse(mut out: Output) -> Output {
-            out.sort_unstable();
-            out.reverse();
-            out
+        #[test]
+        fn solve_part1_works() {
+            let mut got = solve_part1(INPUT).unwrap();
+            got.sort_unstable();
+            assert_eq!(got, [43, 57, 76]);
         }
 
         #[test]
-        fn solve_works() {
-            assert_eq!(sort_reverse(solve(INPUT).unwrap()), [76, 57, 43]);
+        fn solve_part2_works() {
+            let mut got = solve_part2(INPUT).unwrap();
+            got.sort_unstable();
+            assert_eq!(got, [45, 55, 78]);
         }
 
         #[test]
