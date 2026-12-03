@@ -1,9 +1,13 @@
-use std::io::{Read, stdin};
+use std::io::{self, Read};
 
 use advent2026::day3;
 
 fn main() {
     let mut input = String::new();
-    stdin().read_to_string(&mut input).expect("reading input");
-    println!("{}", day3::solve_part1(input.trim_end()));
+    io::stdin()
+        .read_to_string(&mut input)
+        .expect("reading input");
+    let forest = input.parse().unwrap();
+    let answer = day3::solve_part1(forest);
+    println!("{} {answer:?}", answer.len());
 }
