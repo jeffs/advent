@@ -8,6 +8,5 @@ fn main() {
         .read_to_string(&mut input)
         .expect("reading input");
     let forest = input.parse().unwrap();
-    let answer = day3::solve_part1(forest);
-    println!("{} {answer:?}", answer.len());
+    println!("{}", day3::solve_part1(&forest).len());
 }

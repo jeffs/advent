@@ -1,6 +1,8 @@
 use std::str::FromStr;
 
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Position {
+    #[default]
     Ground,
     Tree,
 }
@@ -15,6 +17,17 @@ impl Position {
             '#' => Self::Tree,
             _ => return Err(c),
         })
+    }
+
+    pub const fn is_tree(self) -> bool {
+        matches!(self, Self::Tree)
+    }
+}
+
+impl Forest {
+    #[must_use]
+    pub const fn rows(&self) -> &Vec<Vec<Position>> {
+        &self.0
     }
 }
 

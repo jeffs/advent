@@ -16,7 +16,7 @@ struct Context {
 impl Context {
     fn set_input(self, input: &str) {
         if let Ok(forest) = input.parse() {
-            *self.part1_answer.write() = Some(day3::solve_part1(forest));
+            *self.part1_answer.write() = Some(day3::solve_part1(&forest));
         }
     }
 }
