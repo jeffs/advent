@@ -1,4 +1,35 @@
-use std::str::FromStr;
+use std::{fmt, num, str::FromStr};
+
+/// dy, dy
+#[derive(Clone, Copy)]
+pub struct Offset(isize, isize);
+
+impl Offset {
+    pub const fn flip(self) -> Self {
+        Self(self.1, self.0)
+    }
+}
+
+/// Row and column.
+#[derive(Clone, Copy)]
+pub struct Point(pub usize, pub usize);
+
+impl Point {
+    /// # Errors
+    ///
+    /// Returns an error on `usize` to `isize` conversion failure.
+    pub fn offset_from(self, that: Self) -> Result<Offset, num::TryFromIntError> {
+        let [i1, j1, i0, j0] = [
+            isize::try_from(self.0)?,
+            isize::try_from(self.1)?,
+            isize::try_from(that.0)?,
+            isize::try_from(that.1)?,
+        ];
+        Ok(Offset(i1 - i0, j1 - j0))
+    }
+
+    pub fn plus_offset(self, off: Offset)
+}
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub enum Position {
@@ -6,9 +37,6 @@ pub enum Position {
     Ground,
     Tree,
 }
-
-/// Grid.
-pub struct Forest(Vec<Vec<Position>>);
 
 impl Position {
     const fn from_char(c: char) -> Result<Self, char> {
@@ -24,10 +52,33 @@ impl Position {
     }
 }
 
+/// Grid.
+pub struct Forest(Vec<Vec<Position>>);
+
 impl Forest {
     #[must_use]
     pub const fn rows(&self) -> &Vec<Vec<Position>> {
         &self.0
+    }
+
+    #[must_use]
+    pub fn get(&self, Point(i, j): Point) -> Option<Position> {
+        self.0.get(i).and_then(|row| row.get(j)).copied()
+    }
+
+    pub fn points(&self) -> impl Iterator<Item = Point> {
+        self.0
+            .iter()
+            .enumerate()
+            .flat_map(|(i, row)| (0..row.len()).map(move |j| Point(i, j)))
+    }
+
+    pub fn has_tree_at(&self, p: Point) -> bool {
+        self.get(p).is_some_and(Position::is_tree)
+    }
+
+    pub fn trees(&self) -> impl Iterator<Item = Point> {
+        self.points().filter(|&p| self.has_tree_at(p))
     }
 }
 
@@ -47,5 +98,21 @@ impl FromStr for Forest {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         parse_rows(s).map(Self)
+    }
+}
+
+impl fmt::Display for Forest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        for row in self.rows() {
+            for pos in row {
+                let c = match pos {
+                    Position::Ground => '.',
+                    Position::Tree => '#',
+                };
+                write!(f, "{c}")?;
+            }
+            writeln!(f)?;
+        }
+        Ok(())
     }
 }

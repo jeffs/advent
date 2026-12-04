@@ -17,9 +17,9 @@ pub struct Square {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Square2 {
     /// Row and coloumn of top left corner.
-    pub north_west: [usize; 2],
+    pub north_west: (usize, usize),
     /// Row and coloumn of bottom right corner.
-    pub south_east: [usize; 2],
+    pub south_east: (usize, usize),
 }
 
 fn row_has_tree_at(row: &[Position], j: usize) -> bool {
@@ -34,13 +34,15 @@ fn row_has_trees_at(row: &[Position], j: usize, k: usize) -> bool {
 pub fn solve_part1(forest: &Forest) -> Vec<Square> {
     let mut squares = vec![];
     let rows = forest.rows();
-    for (north, row) in rows.iter().enumerate() {
-        for (west, east) in (0..row.len()).flat_map(|j| (j + 1..row.len()).map(move |k| (j, k))) {
-            if row_has_trees_at(row, west, east)
+    for (north, top_row) in rows.iter().enumerate() {
+        for (west, east) in
+            (0..top_row.len()).flat_map(|j| (j + 1..top_row.len()).map(move |k| (j, k)))
+        {
+            if row_has_trees_at(top_row, west, east)
                 && let size = east - west
                 && rows
                     .get(north + size)
-                    .is_some_and(|row| row_has_trees_at(row, west, east))
+                    .is_some_and(|bottom_row| row_has_trees_at(bottom_row, west, east))
             {
                 squares.push(Square { north, west, size });
             }
@@ -50,10 +52,16 @@ pub fn solve_part1(forest: &Forest) -> Vec<Square> {
 }
 
 #[must_use]
-#[expect(unreachable_code, unused_mut, unused_variables, reason = "wip")]
 pub fn solve_part2(forest: &Forest) -> Vec<Square2> {
-    let mut squares = vec![];
-    todo!();
+    let squares = vec![];
+    // Quadratic (O(N²)). So sue me.
+    for (p, q) in forest.trees().zip(forest.trees()) {
+        let Ok(pq) = q.offset_from(p) else {
+            continue;
+        };
+        let _rot = pq.flip();
+        todo!()
+    }
     squares
 }
 
@@ -77,6 +85,14 @@ mod tests {
     }
 
     #[test]
+    fn solve_part2_works_on_big_one() {
+        let forest = "....#..\n.......\n#......\n.......\n......#\n.......\n..#...."
+            .parse()
+            .unwrap();
+        assert_eq!(solve_part2(&forest).len(), 1);
+    }
+
+    #[test]
     fn solve_part2_works() {
         for (forest, want) in [
             (".#...\n....#\n.....\n#....\n...#.", [0, 1, 4, 3]),
@@ -85,15 +101,29 @@ mod tests {
         .map(|(input, [north, west, south, east])| {
             let forest = input.parse().unwrap();
             let square = Square2 {
-                north_west: [north, west],
-                south_east: [south, east],
+                north_west: (north, west),
+                south_east: (south, east),
             };
             (forest, [square])
         }) {
             assert_eq!(solve_part2(&forest), want);
         }
 
-        let forest = "#.###\n.##.#\n##.##\n.#.#.\n.##.#".parse().unwrap();
-        assert_eq!(solve_part2(&forest).len(), 5);
+        for (forest, want) in [
+            ("..#..\n.....\n#...#\n.....\n..#..", 1),
+            (
+                "....#..\n.......\n#......\n.......\n......#\n.......\n..#....",
+                1,
+            ),
+            (".#...\n....#\n.....\n#....\n...#.", 6),
+            ("..#..\n.....\n#...#\n.....\n..#..", 6),
+            ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 5),
+        ]
+        .map(|(input, len)| {
+            let forest = input.parse().unwrap();
+            (forest, len)
+        }) {
+            assert_eq!(solve_part2(&forest).len(), want);
+        }
     }
 }

@@ -9,4 +9,7 @@ fn main() {
         .expect("reading input");
     let forest = input.parse().unwrap();
     println!("{}", day3::solve_part1(&forest).len());
+    println!("{}", day3::solve_part2(&forest).len());
+    // 1557 is too high
+    // 159 is too low
 }
