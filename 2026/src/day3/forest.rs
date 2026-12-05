@@ -1,34 +1,42 @@
-use std::{fmt, num, str::FromStr};
+use std::{fmt, str::FromStr};
 
-/// dy, dy
+/// di, dj (Δ row, Δ column)
 #[derive(Clone, Copy)]
 pub struct Offset(isize, isize);
 
 impl Offset {
-    pub const fn flip(self) -> Self {
-        Self(self.1, self.0)
+    /// Rotates counterclockwise (⤾).
+    ///
+    /// Converts east and south comopnents to south and west, respectively.
+    pub const fn rotate(self) -> Self {
+        Self(self.1, -self.0)
     }
 }
 
 /// Row and column.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Point(pub usize, pub usize);
 
 impl Point {
-    /// # Errors
-    ///
-    /// Returns an error on `usize` to `isize` conversion failure.
-    pub fn offset_from(self, that: Self) -> Result<Offset, num::TryFromIntError> {
+    /// Returns `None` on `usize` to `isize` conversion failure.
+    pub fn offset_from(self, that: Self) -> Option<Offset> {
         let [i1, j1, i0, j0] = [
-            isize::try_from(self.0)?,
-            isize::try_from(self.1)?,
-            isize::try_from(that.0)?,
-            isize::try_from(that.1)?,
+            isize::try_from(self.0).ok()?,
+            isize::try_from(self.1).ok()?,
+            isize::try_from(that.0).ok()?,
+            isize::try_from(that.1).ok()?,
         ];
-        Ok(Offset(i1 - i0, j1 - j0))
+        Some(Offset(i1 - i0, j1 - j0))
     }
 
-    pub fn plus_offset(self, off: Offset)
+    /// Returns `None` on un/signed type conversion failure.
+    pub fn plus_offset(self, Offset(di, dj): Offset) -> Option<Self> {
+        let [i, j] = [
+            isize::try_from(self.0).ok()? + di,
+            isize::try_from(self.1).ok()? + dj,
+        ];
+        Some(Self(i.try_into().ok()?, j.try_into().ok()?))
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
