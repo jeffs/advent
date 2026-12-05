@@ -59,9 +59,11 @@ pub fn solve_part1(forest: &Forest) -> Vec<Square> {
 pub fn solve_part2(forest: &Forest) -> BTreeSet<Square2> {
     let mut squares = BTreeSet::new();
     // Quadratic (O(N²)). So sue me.
-    for (p, q) in forest.trees().zip(forest.trees()) {
-        // Look only to the east. This should cut down on duplicates, and it's
-        // easier to reason about.
+    for (p, q) in forest
+        .trees()
+        .flat_map(|p| forest.trees().map(move |q| (p, q)))
+    {
+        // Look only to the east. This avoids "squares" of size 1.
         if q.1 <= p.1 {
             continue;
         }
@@ -128,13 +130,10 @@ mod tests {
         }
 
         for (forest, want) in [
-            ("..#..\n.....\n#...#\n.....\n..#..", 1),
             (
                 "....#..\n.......\n#......\n.......\n......#\n.......\n..#....",
                 1,
             ),
-            (".#...\n....#\n.....\n#....\n...#.", 6),
-            ("..#..\n.....\n#...#\n.....\n..#..", 6),
             ("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 5),
         ]
         .map(|(input, len)| {

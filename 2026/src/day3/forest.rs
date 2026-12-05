@@ -1,7 +1,7 @@
 use std::{fmt, str::FromStr};
 
 /// di, dj (Δ row, Δ column)
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub struct Offset(isize, isize);
 
 impl Offset {
