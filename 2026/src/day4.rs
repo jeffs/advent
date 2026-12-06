@@ -25,6 +25,10 @@ impl FromStr for Barcode {
     }
 }
 
+pub fn parse_input(s: &str) -> Vec<Barcode> {
+    s.lines().flat_map(Barcode::from_str).collect()
+}
+
 fn rainbows() -> impl Iterator<Item = Rainbow> {
     iter::successors(Some(vec![Color::FIRST]), |colors| {
         let Some(pos) = colors.iter().rposition(|&c| c != Color::LAST) else {
@@ -48,7 +52,7 @@ fn print(barcode: &Barcode) -> Vec<Color> {
 }
 
 #[must_use]
-pub fn solve_part_1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
+pub fn solve_part1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
     barcodes.iter().map(print).collect()
 }
 
@@ -83,14 +87,18 @@ mod tests {
             let want = want.parse_colors().unwrap();
             assert_eq!(print(&barcode), want);
         }
+
+        for (barcode, want) in [("o??v???y", 5), ("??bg?v??", 4), ("???", 1)] {
+            let Ok(barcode) = barcode.parse();
+            assert_eq!(print(&barcode).len(), want);
+        }
     }
 
     #[test]
-    #[ignore = "WIP"]
-    fn solve_part_1_works() {
+    fn solve_part1_works() {
         let input = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???";
         let barcodes: Vec<_> = input.lines().flat_map(Barcode::from_str).collect();
-        let got = solve_part_1(&barcodes);
+        let got = solve_part1(&barcodes);
         assert_eq!(got.iter().map(Vec::len).sum::<usize>(), 16);
     }
 }
