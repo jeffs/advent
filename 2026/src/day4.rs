@@ -1,10 +1,21 @@
-#![expect(dead_code, unused_variables, reason = "wip")]
-
 use std::str::FromStr;
 
 use crate::Color;
 
+/// A sequence of colors.
+type Rainbow = Vec<Color>;
+
 pub struct Barcode(Vec<Option<Color>>);
+
+impl Barcode {
+    fn matches(&self, instructions: &[Color]) -> bool {
+        !self
+            .0
+            .iter()
+            .zip(instructions)
+            .any(|(d, &c)| d.is_some_and(|d| d != c))
+    }
+}
 
 impl FromStr for Barcode {
     type Err = !;
@@ -14,9 +25,15 @@ impl FromStr for Barcode {
     }
 }
 
+fn rainbows() -> impl Iterator<Item = Rainbow> {
+    [].into_iter()
+}
+
 /// Returns the minimal sequence of instructions to print the barcode.
 fn print(barcode: &Barcode) -> Vec<Color> {
-    todo!()
+    rainbows()
+        .find(|r| barcode.matches(r))
+        .expect("every barcode is solvable")
 }
 
 #[must_use]

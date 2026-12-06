@@ -11,6 +11,8 @@ pub enum Color {
 }
 
 impl Color {
+    pub const ALL: [Self; 6] = [Self::R, Self::O, Self::Y, Self::G, Self::B, Self::V];
+
     pub const LEN: usize = 6;
 
     #[must_use]
