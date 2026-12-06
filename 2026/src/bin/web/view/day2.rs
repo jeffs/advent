@@ -4,7 +4,7 @@ use leptos::{
     prelude::*,
 };
 
-use advent2026::day2;
+use advent2026::{Color, day2, prelude::*};
 
 use super::{row, section};
 
@@ -15,7 +15,7 @@ struct Context {
 }
 
 impl Context {
-    fn set_colors(self, colors: &[day2::Color]) {
+    fn set_colors(self, colors: &[Color]) {
         *self.part1_answer.write() = Some(day2::solve_part1(colors));
         *self.part2_answer.write() = Some(day2::solve_part2(colors));
     }
@@ -23,7 +23,7 @@ impl Context {
 
 fn input(ctx: Context) -> impl IntoView {
     textarea().on(ev::input, move |event| {
-        if let Ok(colors) = day2::parse(event_target_value(&event).trim_end()) {
+        if let Ok(colors) = event_target_value(&event).parse_colors() {
             ctx.set_colors(&colors);
         }
     })
@@ -42,7 +42,7 @@ fn part2_output(answer: ReadSignal<Option<day2::Part2Output>>) -> impl IntoView 
         Some((
             span().class("answer").child(distance),
             " = ",
-            day2::render(&colors),
+            colors.display().to_string(),
         ))
     })
 }
