@@ -1,4 +1,4 @@
-use std::{iter, str::FromStr};
+use std::{fmt, iter, str::FromStr};
 
 use crate::Color;
 
@@ -22,6 +22,15 @@ impl FromStr for Barcode {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(Self(s.chars().map(Color::parse).collect()))
+    }
+}
+
+impl fmt::Display for Barcode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.iter().try_for_each(|c| match c {
+            Some(c) => c.fmt(f),
+            None => '?'.fmt(f),
+        })
     }
 }
 
