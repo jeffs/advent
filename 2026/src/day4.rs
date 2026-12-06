@@ -1,4 +1,4 @@
-use std::str::FromStr;
+use std::{iter, str::FromStr};
 
 use crate::Color;
 
@@ -8,11 +8,11 @@ type Rainbow = Vec<Color>;
 pub struct Barcode(Vec<Option<Color>>);
 
 impl Barcode {
-    fn matches(&self, instructions: &[Color]) -> bool {
+    fn matches(&self, colors: &[Color]) -> bool {
         !self
             .0
             .iter()
-            .zip(instructions)
+            .zip(colors.iter().cycle())
             .any(|(d, &c)| d.is_some_and(|d| d != c))
     }
 }
@@ -26,7 +26,18 @@ impl FromStr for Barcode {
 }
 
 fn rainbows() -> impl Iterator<Item = Rainbow> {
-    [].into_iter()
+    iter::successors(Some(vec![Color::FIRST]), |colors| {
+        let Some(pos) = colors.iter().rposition(|&c| c != Color::LAST) else {
+            return Some(vec![Color::FIRST; colors.len() + 1]);
+        };
+        let colors = (0..pos)
+            .map(|i| colors.get(i).copied())
+            .chain(iter::once(colors.get(pos).and_then(|c| c.successor())))
+            .flatten()
+            .chain(std::iter::repeat_n(Color::FIRST, colors.len() - pos - 1))
+            .collect();
+        Some(colors)
+    })
 }
 
 /// Returns the minimal sequence of instructions to print the barcode.
@@ -46,6 +57,24 @@ mod tests {
     use crate::color::ParseColors;
 
     use super::*;
+
+    #[test]
+    fn rainbows_works() {
+        let want = [
+            "r", "o", "y", "g", "b", "v", "rr", "ro", "ry", "rg", "rb", "rv", "or",
+        ]
+        .map(|s| s.parse_colors().unwrap());
+        let got: Vec<_> = rainbows().take(want.len()).collect();
+        assert_eq!(got, want);
+    }
+
+    #[test]
+    fn barcode_matches_works() {
+        let Ok(barcode) = "rgbrgbrgbr".parse::<Barcode>();
+        let [no, yes] = ["r", "rgb"].map(|s| s.parse_colors().unwrap());
+        assert!(!barcode.matches(&no));
+        assert!(barcode.matches(&yes));
+    }
 
     #[test]
     fn print_works() {

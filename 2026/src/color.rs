@@ -11,9 +11,10 @@ pub enum Color {
 }
 
 impl Color {
-    pub const ALL: [Self; 6] = [Self::R, Self::O, Self::Y, Self::G, Self::B, Self::V];
-
     pub const LEN: usize = 6;
+    pub const ALL: [Self; Self::LEN] = [Self::R, Self::O, Self::Y, Self::G, Self::B, Self::V];
+    pub const FIRST: Self = Self::R;
+    pub const LAST: Self = Self::V;
 
     #[must_use]
     pub const fn parse(c: char) -> Option<Self> {
@@ -25,6 +26,18 @@ impl Color {
             'b' => Self::B,
             'v' => Self::V,
             _ => return None,
+        })
+    }
+
+    #[must_use]
+    pub const fn successor(self) -> Option<Self> {
+        Some(match self {
+            Self::R => Self::O,
+            Self::O => Self::Y,
+            Self::Y => Self::G,
+            Self::G => Self::B,
+            Self::B => Self::V,
+            Self::V => return None,
         })
     }
 }
