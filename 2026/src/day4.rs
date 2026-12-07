@@ -15,13 +15,17 @@ impl Barcode {
             .zip(colors.iter().cycle())
             .any(|(d, &c)| d.is_some_and(|d| d != c))
     }
+
+    fn parse(s: &str) -> Self {
+        Self(s.chars().map(Color::parse).collect())
+    }
 }
 
 impl FromStr for Barcode {
     type Err = !;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self(s.chars().map(Color::parse).collect()))
+        Ok(Self::parse(s))
     }
 }
 
@@ -40,10 +44,7 @@ pub fn parse_input1(s: &str) -> Vec<Barcode> {
 
 #[must_use]
 pub fn parse_input2(s: &str) -> Barcode {
-    // [`Result::into_ok`](https://github.com/rust-lang/rust/pull/161712) should
-    // be available as of Rust 1.101, not yet released as of this writing.
-    let Ok(barcodes) = s.lines().collect::<String>().parse();
-    barcodes
+    Barcode::parse(&s.lines().collect::<String>())
 }
 
 /// Returns all possible sequences of colors, in order of increasing length.
@@ -77,6 +78,12 @@ fn find(barcode: &Barcode) -> Vec<Color> {
 #[must_use]
 pub fn solve_part1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
     barcodes.iter().map(find).collect()
+}
+
+/// Returns the minimal sequence to print the barcode.
+#[must_use]
+pub fn solve_part2(barcode: &Barcode) -> Vec<Color> {
+    find(barcode)
 }
 
 /// Converts a part 1 structured solution to a scalar answer.
@@ -143,7 +150,14 @@ mod tests {
     #[test]
     fn solve_part1_works() {
         let input = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???";
-        let barcodes: Vec<_> = input.lines().flat_map(Barcode::from_str).collect();
+        let barcodes: Vec<_> = input.lines().map(Barcode::parse).collect();
         assert_eq!(summarize(&solve_part1(&barcodes)), 16);
+    }
+
+    #[test]
+    fn solve_part2_works() {
+        let input = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r";
+        let barcode = Barcode::parse(input);
+        assert_eq!(solve_part2(&barcode).len(), 16);
     }
 }
