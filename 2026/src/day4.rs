@@ -34,8 +34,16 @@ impl fmt::Display for Barcode {
     }
 }
 
-pub fn parse_input(s: &str) -> Vec<Barcode> {
+pub fn parse_input1(s: &str) -> Vec<Barcode> {
     s.lines().flat_map(Barcode::from_str).collect()
+}
+
+#[must_use]
+pub fn parse_input2(s: &str) -> Barcode {
+    // [`Result::into_ok`](https://github.com/rust-lang/rust/pull/161712) should
+    // be available as of Rust 1.101, not yet released as of this writing.
+    let Ok(barcodes) = s.lines().collect::<String>().parse();
+    barcodes
 }
 
 /// Returns all possible sequences of colors, in order of increasing length.

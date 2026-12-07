@@ -7,7 +7,7 @@ fn main() {
     io::stdin()
         .read_to_string(&mut input)
         .expect("reading input");
-    let barcodes = day4::parse_input(&input);
+    let barcodes = day4::parse_input1(&input);
     for b in &barcodes {
         println!("{b}");
     }
