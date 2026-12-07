@@ -54,7 +54,7 @@ fn rainbows() -> impl Iterator<Item = Rainbow> {
 }
 
 /// Returns the minimal sequence of instructions to print the barcode.
-fn print(barcode: &Barcode) -> Vec<Color> {
+fn find(barcode: &Barcode) -> Vec<Color> {
     rainbows()
         .find(|r| barcode.matches(r))
         .expect("every barcode is solvable")
@@ -62,7 +62,7 @@ fn print(barcode: &Barcode) -> Vec<Color> {
 
 #[must_use]
 pub fn solve_part1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
-    barcodes.iter().map(print).collect()
+    barcodes.iter().map(find).collect()
 }
 
 #[cfg(test)]
@@ -90,16 +90,16 @@ mod tests {
     }
 
     #[test]
-    fn print_works() {
+    fn find_works() {
         for (barcode, want) in [("rgbrgbrgbr", "rgb"), ("?rv", "vr"), ("??b?????", "b")] {
             let Ok(barcode) = barcode.parse();
             let want = want.parse_colors().unwrap();
-            assert_eq!(print(&barcode), want);
+            assert_eq!(find(&barcode), want);
         }
 
         for (barcode, want) in [("o??v???y", 5), ("??bg?v??", 4), ("???", 1)] {
             let Ok(barcode) = barcode.parse();
-            assert_eq!(print(&barcode).len(), want);
+            assert_eq!(find(&barcode).len(), want);
         }
     }
 
