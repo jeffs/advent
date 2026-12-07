@@ -1,22 +1,11 @@
-use std::{fmt, iter, str::FromStr};
+use std::{fmt, str::FromStr};
 
 use crate::Color;
-
-/// A sequence of colors.
-type Rainbow = Vec<Color>;
 
 #[derive(Clone)]
 pub struct Barcode(Vec<Option<Color>>);
 
 impl Barcode {
-    fn matches(&self, colors: &[Color]) -> bool {
-        !self
-            .0
-            .iter()
-            .zip(colors.iter().cycle())
-            .any(|(d, &c)| d.is_some_and(|d| d != c))
-    }
-
     fn parse(s: &str) -> Self {
         Self(s.chars().map(Color::parse).collect())
     }
@@ -56,20 +45,6 @@ pub fn parse_input2(s: &str) -> Barcode {
     Barcode::parse(&s.lines().collect::<String>())
 }
 
-/// Returns all sequences of colors of the specified length.
-fn rainbows(len: usize) -> impl Iterator<Item = Rainbow> {
-    iter::successors(Some(vec![Color::FIRST; len]), |colors| {
-        let pos = colors.iter().rposition(|&c| c != Color::LAST)?;
-        let colors = (0..pos)
-            .map(|i| colors.get(i).copied())
-            .chain(iter::once(colors.get(pos).and_then(|c| c.successor())))
-            .flatten()
-            .chain(iter::repeat_n(Color::FIRST, colors.len() - pos - 1))
-            .collect();
-        Some(colors)
-    })
-}
-
 /// Returns an equivalent barcode of the specified length.
 ///
 /// In other words: Any sequence of instructions that satisfies the specified
@@ -102,12 +77,12 @@ fn find(barcode: &Barcode) -> Vec<Color> {
         let Some(constraints) = shrink(barcode, len) else {
             continue;
         };
-        eprintln!("shrank {} to {len}", barcode.len());
-        for rainbow in rainbows(len) {
-            if constraints.matches(&rainbow) {
-                return rainbow;
-            }
-        }
+        return constraints
+            .0
+            .iter()
+            .copied()
+            .map(Option::unwrap_or_default)
+            .collect();
     }
     unreachable!("every barcode is solvable")
 }
@@ -141,37 +116,6 @@ mod tests {
     use crate::color::ParseColors;
 
     use super::*;
-
-    #[test]
-    fn rainbows_works() {
-        assert_eq!(
-            rainbows(1).collect::<Vec<_>>(),
-            ["r", "o", "y", "g", "b", "v"].map(|s| s.parse_colors().unwrap())
-        );
-        assert_eq!(
-            rainbows(2).take(7).collect::<Vec<_>>(),
-            ["rr", "ro", "ry", "rg", "rb", "rv", "or",].map(|s| s.parse_colors().unwrap())
-        );
-    }
-
-    #[test]
-    fn barcode_matches_works() {
-        for (barcode, colors, want) in [
-            ("rgbrgbrgbr", "r", false),
-            ("rgbrgbrgbr", "rgb", true),
-            ("o??v???y", "ovyvo", true),
-            ("??bg?v??", "bvbg", true),
-            ("??b?????", "b", true),
-            ("???", "r", true),
-        ] {
-            let Ok(barcode) = barcode.parse::<Barcode>();
-            assert_eq!(
-                barcode.matches(&colors.parse_colors().unwrap()),
-                want,
-                "{barcode}.matches({colors})",
-            );
-        }
-    }
 
     #[test]
     fn find_works() {

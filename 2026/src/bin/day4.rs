@@ -12,4 +12,9 @@ fn main() {
     let answer = summarize(&instructions);
     println!("{answer}");
     // 3948 is too low. { I printed len, rather than sum of lengths. }
+
+    let barcode = day4::parse_input2(&input);
+    let instructions = day4::solve_part2(&barcode);
+    let answer = instructions.len();
+    println!("{answer}");
 }

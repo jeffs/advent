@@ -1,7 +1,8 @@
 use std::fmt;
 
-#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, Hash, PartialEq, Eq)]
 pub enum Color {
+    #[default]
     R,
     O,
     Y,
