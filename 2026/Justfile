@@ -1,5 +1,9 @@
 test *args:
     cargo nextest run {{args}}
 
+# Build the docs, failing on any warning, such as a broken link.
+doc:
+    RUSTDOCFLAGS="--deny warnings" cargo doc --workspace --no-deps --document-private-items
+
 dev *args:
     trunk serve {{args}}

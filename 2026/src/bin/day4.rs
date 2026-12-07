@@ -1,6 +1,6 @@
 use std::io::{self, Read};
 
-use advent2026::day4;
+use advent2026::day4::{self, summarize};
 
 fn main() {
     let mut input = String::new();
@@ -8,6 +8,8 @@ fn main() {
         .read_to_string(&mut input)
         .expect("reading input");
     let barcodes = day4::parse_input(&input);
-    println!("{}", day4::solve_part1(&barcodes).len());
-    // 3948 is too low
+    let instructions = day4::solve_part1(&barcodes);
+    let answer = summarize(&instructions);
+    println!("{answer}");
+    // 3948 is too low. { I printed len, rather than sum of lengths. }
 }

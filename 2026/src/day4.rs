@@ -38,6 +38,7 @@ pub fn parse_input(s: &str) -> Vec<Barcode> {
     s.lines().flat_map(Barcode::from_str).collect()
 }
 
+/// Returns all possible sequences of colors, in order of increasing length.
 fn rainbows() -> impl Iterator<Item = Rainbow> {
     iter::successors(Some(vec![Color::FIRST]), |colors| {
         let Some(pos) = colors.iter().rposition(|&c| c != Color::LAST) else {
@@ -60,9 +61,26 @@ fn find(barcode: &Barcode) -> Vec<Color> {
         .expect("every barcode is solvable")
 }
 
+/// Returns minimal sequences to print the barcodes.
+///
+/// # TODO
+///
+/// - [ ] Check all barcodes per rainbow, rather than all rainbows per barcode.
 #[must_use]
 pub fn solve_part1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
     barcodes.iter().map(find).collect()
+}
+
+/// Converts a part 1 structured solution to a scalar answer.
+///
+/// ```
+/// # use advent2026::{day4, Color};
+/// # let barcodes = [];
+/// let structured: Vec<Vec<Color>> = day4::solve_part1(&barcodes);
+/// let scalar: usize = day4::summarize(&structured);
+/// ```
+pub fn summarize(instructions: &[Vec<Color>]) -> usize {
+    instructions.iter().map(Vec::len).sum()
 }
 
 #[cfg(test)]
@@ -118,7 +136,6 @@ mod tests {
     fn solve_part1_works() {
         let input = "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???";
         let barcodes: Vec<_> = input.lines().flat_map(Barcode::from_str).collect();
-        let got = solve_part1(&barcodes);
-        assert_eq!(got.iter().map(Vec::len).sum::<usize>(), 16);
+        assert_eq!(summarize(&solve_part1(&barcodes)), 16);
     }
 }
