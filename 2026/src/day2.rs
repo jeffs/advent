@@ -1,30 +1,8 @@
-use std::{collections::HashMap, fmt::Write, mem};
+use std::{collections::HashMap, mem};
 
-#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq)]
-pub enum Color {
-    R,
-    O,
-    Y,
-    G,
-    B,
-    V,
-}
+use crate::color::Color;
 
 impl Color {
-    const LEN: usize = 6;
-
-    const fn parse(c: char) -> Option<Self> {
-        Some(match c {
-            'r' => Self::R,
-            'o' => Self::O,
-            'y' => Self::Y,
-            'g' => Self::G,
-            'b' => Self::B,
-            'v' => Self::V,
-            _ => return None,
-        })
-    }
-
     /// Returns the distance from red ([`Self::R`]).
     const fn offset(self) -> usize {
         match self {
@@ -60,25 +38,6 @@ impl Color {
         }
     }
 }
-
-#[must_use]
-pub fn render(colors: &[Color]) -> String {
-    let mut s = String::new();
-    for c in colors {
-        write!(s, "{c:?}").unwrap_or_else(|e| unreachable!("writing to string: {e}"));
-    }
-    s.to_lowercase()
-}
-
-/// Converts the input characters to [`Color`]s.
-///
-/// # Errors
-///
-/// Returns the first char that cannot be parsed as a `Color`.
-pub fn parse(input: &str) -> Result<Vec<Color>, char> {
-    input.chars().map(|c| Color::parse(c).ok_or(c)).collect()
-}
-
 #[must_use]
 pub fn solve_part1(input: &[Color]) -> usize {
     let mut last_color = Color::R;
@@ -124,6 +83,8 @@ pub fn solve_part2(input: &[Color]) -> Part2Output {
 
 #[cfg(test)]
 mod tests {
+    use crate::color::ParseColors;
+
     use super::*;
 
     #[test]
@@ -134,7 +95,7 @@ mod tests {
             ("vbgyor", 30),
             ("vvvvvv", 35),
         ] {
-            let input = parse(input).unwrap();
+            let input = input.parse_colors().unwrap();
             assert_eq!(solve_part1(&input), want);
         }
     }
@@ -143,8 +104,11 @@ mod tests {
     fn solve_part2_works() {
         for (input, want) in
             [("rybryb", "rrbbyy", 32), ("vrvbvg", "rvvvbg", 33)].map(|(input, colors, distance)| {
-                let colors = parse(colors).unwrap();
-                (parse(input).unwrap(), Part2Output { colors, distance })
+                let colors = colors.parse_colors().unwrap();
+                (
+                    input.parse_colors().unwrap(),
+                    Part2Output { colors, distance },
+                )
             })
         {
             assert_eq!(solve_part2(&input), want);
@@ -156,7 +120,7 @@ mod tests {
             ("groovyyoyo", 55),
             ("roygbvroygbvroygbv", 103),
         ] {
-            let input = parse(input).unwrap();
+            let input = input.parse_colors().unwrap();
             assert_eq!(solve_part2(&input).distance, want);
         }
     }
