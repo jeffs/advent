@@ -5,6 +5,7 @@ use crate::Color;
 /// A sequence of colors.
 type Rainbow = Vec<Color>;
 
+#[derive(Clone)]
 pub struct Barcode(Vec<Option<Color>>);
 
 impl Barcode {
@@ -18,6 +19,14 @@ impl Barcode {
 
     fn parse(s: &str) -> Self {
         Self(s.chars().map(Color::parse).collect())
+    }
+
+    fn colors(&self) -> impl Iterator<Item = Option<Color>> {
+        self.0.iter().copied()
+    }
+
+    const fn len(&self) -> usize {
+        self.0.len()
     }
 }
 
@@ -47,12 +56,10 @@ pub fn parse_input2(s: &str) -> Barcode {
     Barcode::parse(&s.lines().collect::<String>())
 }
 
-/// Returns all possible sequences of colors, in order of increasing length.
-fn rainbows() -> impl Iterator<Item = Rainbow> {
-    iter::successors(Some(vec![Color::FIRST]), |colors| {
-        let Some(pos) = colors.iter().rposition(|&c| c != Color::LAST) else {
-            return Some(vec![Color::FIRST; colors.len() + 1]);
-        };
+/// Returns all sequences of colors of the specified length.
+fn rainbows(len: usize) -> impl Iterator<Item = Rainbow> {
+    iter::successors(Some(vec![Color::FIRST; len]), |colors| {
+        let pos = colors.iter().rposition(|&c| c != Color::LAST)?;
         let colors = (0..pos)
             .map(|i| colors.get(i).copied())
             .chain(iter::once(colors.get(pos).and_then(|c| c.successor())))
@@ -63,18 +70,49 @@ fn rainbows() -> impl Iterator<Item = Rainbow> {
     })
 }
 
+/// Returns an equivalent barcode of the specified length.
+///
+/// In other words: Any sequence of instructions that satisfies the specified
+/// barcode also satisfies the returned barcode.
+///
+/// Returns `None` if there is no equivalent barcode of the specified length.
+fn shrink(barcode: &Barcode, len: usize) -> Option<Barcode> {
+    if len == barcode.len() {
+        return Some(barcode.clone());
+    }
+    debug_assert!(len < barcode.len(), "not a shrink");
+    let mut constraints = vec![None; len];
+    for (index, color) in barcode.colors().enumerate() {
+        if let Some(color) = color
+            && let Some(constraint) = constraints.get_mut(index % len)
+        {
+            match constraint {
+                None => *constraint = Some(color),
+                Some(conflict) if *conflict != color => return None,
+                Some(_) => (),
+            }
+        }
+    }
+    Some(Barcode(constraints))
+}
+
 /// Returns the minimal sequence of instructions to print the barcode.
 fn find(barcode: &Barcode) -> Vec<Color> {
-    rainbows()
-        .find(|r| barcode.matches(r))
-        .expect("every barcode is solvable")
+    for len in 1..=barcode.len() {
+        let Some(constraints) = shrink(barcode, len) else {
+            continue;
+        };
+        eprintln!("shrank {} to {len}", barcode.len());
+        for rainbow in rainbows(len) {
+            if constraints.matches(&rainbow) {
+                return rainbow;
+            }
+        }
+    }
+    unreachable!("every barcode is solvable")
 }
 
 /// Returns minimal sequences to print the barcodes.
-///
-/// # TODO
-///
-/// - [ ] Check all barcodes per rainbow, rather than all rainbows per barcode.
 #[must_use]
 pub fn solve_part1(barcodes: &[Barcode]) -> Vec<Vec<Color>> {
     barcodes.iter().map(find).collect()
@@ -106,12 +144,14 @@ mod tests {
 
     #[test]
     fn rainbows_works() {
-        let want = [
-            "r", "o", "y", "g", "b", "v", "rr", "ro", "ry", "rg", "rb", "rv", "or",
-        ]
-        .map(|s| s.parse_colors().unwrap());
-        let got: Vec<_> = rainbows().take(want.len()).collect();
-        assert_eq!(got, want);
+        assert_eq!(
+            rainbows(1).collect::<Vec<_>>(),
+            ["r", "o", "y", "g", "b", "v"].map(|s| s.parse_colors().unwrap())
+        );
+        assert_eq!(
+            rainbows(2).take(7).collect::<Vec<_>>(),
+            ["rr", "ro", "ry", "rg", "rb", "rv", "or",].map(|s| s.parse_colors().unwrap())
+        );
     }
 
     #[test]
