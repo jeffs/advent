@@ -47,7 +47,7 @@ fn rainbows() -> impl Iterator<Item = Rainbow> {
             .map(|i| colors.get(i).copied())
             .chain(iter::once(colors.get(pos).and_then(|c| c.successor())))
             .flatten()
-            .chain(std::iter::repeat_n(Color::FIRST, colors.len() - pos - 1))
+            .chain(iter::repeat_n(Color::FIRST, colors.len() - pos - 1))
             .collect();
         Some(colors)
     })
@@ -83,10 +83,21 @@ mod tests {
 
     #[test]
     fn barcode_matches_works() {
-        let Ok(barcode) = "rgbrgbrgbr".parse::<Barcode>();
-        let [no, yes] = ["r", "rgb"].map(|s| s.parse_colors().unwrap());
-        assert!(!barcode.matches(&no));
-        assert!(barcode.matches(&yes));
+        for (barcode, colors, want) in [
+            ("rgbrgbrgbr", "r", false),
+            ("rgbrgbrgbr", "rgb", true),
+            ("o??v???y", "ovyvo", true),
+            ("??bg?v??", "bvbg", true),
+            ("??b?????", "b", true),
+            ("???", "r", true),
+        ] {
+            let Ok(barcode) = barcode.parse::<Barcode>();
+            assert_eq!(
+                barcode.matches(&colors.parse_colors().unwrap()),
+                want,
+                "{barcode}.matches({colors})",
+            );
+        }
     }
 
     #[test]
