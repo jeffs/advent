@@ -33,6 +33,28 @@ impl Button {
             Self::App(s.parse().ok()?)
         })
     }
+
+    /// Returns the result of pressing the button on the old value.
+    ///
+    /// # Panics
+    ///
+    /// Panics on overflow in "->" (replacement) or "oct"  operations.
+    fn press(self, old: u32) -> u32 {
+        match self {
+            Self::App(a) => old * 10 + a,
+            Self::Mul(a) => old * a,
+            Self::Div(a) => old / a,
+            Self::Rep(a, b) if old == 0 && a == 0 => b,
+            // TODO: divmod 10 instead of string conversion.
+            Self::Rep(a, b) => old
+                .to_string()
+                .replace(&a.to_string(), &b.to_string())
+                .parse()
+                .expect("Rep"),
+            Self::Oct => format!("{old:o}").parse().expect("Oct"),
+            Self::Bksp => old / 10,
+        }
+    }
 }
 
 /// Each layer is reachable from some node in the previous layer.
@@ -42,8 +64,8 @@ impl Button {
 type Layer = HashSet<u32>;
 
 #[must_use]
-fn next_layer(_layer: &Layer, _button: Button) -> Layer {
-    todo!()
+fn next_layer(layer: &Layer, button: Button) -> Layer {
+    layer.iter().map(|&n| button.press(n)).collect()
 }
 
 /// Parses the input into a sequence of buttons.
