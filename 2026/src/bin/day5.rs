@@ -8,11 +8,12 @@ fn main() {
         .read_to_string(&mut input)
         .expect("reading input");
     let buttons = day5::parse(&input).unwrap();
-    let numbers = day5::solve_part1(&buttons);
-    let answer = summarize(numbers);
-    println!("{answer}");
+    println!("{}", summarize(day5::solve_part1(&buttons)));
     // 2871 is too low. { I misunderstood the problem. }
     //
     // 33134734631714349 is too high. { Was accidentally taking the union of
     // alternative button presses.}
+
+    println!("{}", summarize(day5::solve_part2(&buttons)));
+    // 38501760 is "not the right answer."
 }
