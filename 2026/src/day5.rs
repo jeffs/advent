@@ -3,13 +3,13 @@ use std::collections::HashSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Button {
     /// Append
-    App(u32),
+    App(u64),
     /// Multiply
-    Mul(u32),
+    Mul(u64),
     /// Divide (truncating)
-    Div(u32),
+    Div(u64),
     /// Multiply
-    Rep(u32, u32),
+    Rep(u64, u64),
     /// Octal
     Oct,
     /// Backspace: Remove the rightmost digit.
@@ -39,7 +39,7 @@ impl Button {
     /// # Panics
     ///
     /// Panics on overflow in "->" (replacement) or "oct"  operations.
-    fn press(self, old: u32) -> u32 {
+    fn press(self, old: u64) -> u64 {
         match self {
             Self::App(a) => old * 10 + a,
             Self::Mul(a) => old * a,
@@ -57,15 +57,10 @@ impl Button {
     }
 }
 
-/// Each layer is reachable from some node in the previous layer.
-///
-/// The set of "reachable" numbers is ultimately the leaves of the graph; that
-/// is, the final layer.
-type Layer = HashSet<u32>;
+type Set = HashSet<u64>;
 
-#[must_use]
-fn next_layer(layer: &Layer, button: Button) -> Layer {
-    layer.iter().map(|&n| button.press(n)).collect()
+fn extend(set: &mut Set, button: Button) {
+    set.extend(set.iter().map(|&n| button.press(n)).collect::<Set>());
 }
 
 /// Parses the input into a sequence of buttons.
@@ -86,17 +81,19 @@ pub fn parse(input: &str) -> Result<Vec<Button>, &str> {
 }
 
 #[must_use]
-pub fn solve_part1(buttons: &[Button]) -> HashSet<u32> {
-    let mut layer = [0].into();
-    for &button in buttons {
-        layer = next_layer(&layer, button);
+pub fn solve_part1(buttons: &[Button]) -> HashSet<u64> {
+    let mut set = [0].into();
+    for _ in 0..3 {
+        for &button in buttons {
+            extend(&mut set, button);
+        }
     }
-    layer
+    set
 }
 
 /// Converts structured solver output to a scalar answer.
 #[must_use]
-pub fn summarize(numbers: impl IntoIterator<Item = u32>) -> u32 {
+pub fn summarize(numbers: impl IntoIterator<Item = u64>) -> u64 {
     numbers.into_iter().sum()
 }
 
