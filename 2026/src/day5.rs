@@ -3,13 +3,13 @@ use std::collections::HashSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Button {
     /// Append
-    App(u64),
+    App(u32),
     /// Multiply
-    Mul(u64),
+    Mul(u32),
     /// Divide (truncating)
-    Div(u64),
+    Div(u32),
     /// Multiply
-    Rep(u64, u64),
+    Rep(u32, u32),
     /// Octal
     Oct,
     /// Backspace: Remove the rightmost digit.
@@ -39,7 +39,7 @@ impl Button {
     /// # Panics
     ///
     /// Panics on overflow in "->" (replacement) or "oct"  operations.
-    fn press(self, old: u64) -> u64 {
+    fn press(self, old: u32) -> u32 {
         match self {
             Self::App(a) => old * 10 + a,
             Self::Mul(a) => old * a,
@@ -56,7 +56,7 @@ impl Button {
     }
 }
 
-type Set = HashSet<u64>;
+type Set = HashSet<u32>;
 
 fn next(set: &Set, button: Button) -> Set {
     set.iter().map(|&n| button.press(n)).collect()
@@ -80,7 +80,7 @@ pub fn parse(input: &str) -> Result<Vec<Button>, &str> {
 }
 
 #[must_use]
-pub fn solve_part1_imp(buttons: &[Button], max_presses: usize) -> HashSet<u64> {
+pub fn solve_part1_imp(buttons: &[Button], max_presses: usize) -> HashSet<u32> {
     let mut set = Set::from([0]);
     for _ in 0..max_presses {
         let new = buttons.iter().flat_map(|&b| next(&set, b)).collect::<Set>();
@@ -90,13 +90,13 @@ pub fn solve_part1_imp(buttons: &[Button], max_presses: usize) -> HashSet<u64> {
 }
 
 #[must_use]
-pub fn solve_part1(buttons: &[Button]) -> HashSet<u64> {
+pub fn solve_part1(buttons: &[Button]) -> HashSet<u32> {
     solve_part1_imp(buttons, 3)
 }
 
 /// Converts structured solver output to a scalar answer.
 #[must_use]
-pub fn summarize(numbers: impl IntoIterator<Item = u64>) -> u64 {
+pub fn summarize(numbers: impl IntoIterator<Item = u32>) -> u32 {
     numbers.into_iter().sum()
 }
 
