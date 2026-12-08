@@ -17,8 +17,21 @@ pub enum Button {
 }
 
 impl Button {
-    fn parse(_s: &str) -> Option<Self> {
-        todo!()
+    fn parse(s: &str) -> Option<Self> {
+        let s = s.strip_circumfix('[', ']')?;
+        Some(if s == "oct" {
+            Self::Oct
+        } else if s == "bksp" {
+            Self::Bksp
+        } else if let Some((a, b)) = s.split_once("->") {
+            Self::Rep(a.parse().ok()?, b.parse().ok()?)
+        } else if let Some(a) = s.strip_prefix('/') {
+            Self::Div(a.parse().ok()?)
+        } else if let Some(a) = s.strip_prefix('*') {
+            Self::Mul(a.parse().ok()?)
+        } else {
+            Self::App(s.parse().ok()?)
+        })
     }
 }
 
