@@ -150,11 +150,13 @@ mod tests {
     }
 
     #[test]
+    fn next2_works() {
+        assert_eq!(next2(&Set::from([4096]), Mul(2)), Set::from([8192]));
+        assert_eq!(next2(&Set::from([8192]), Mul(2)), Set::from([8192]));
+    }
+
+    #[test]
     fn solve_part2_works() {
-        assert_eq!(
-            solve_part2(&[App(4096), Mul(2), Mul(2)]),
-            Set::from([0, 4096, 8192])
-        );
         assert_eq!(summarize(solve_part2(&BUTTONS)), 35_332_647);
     }
 }
