@@ -15,5 +15,7 @@ fn main() {
     // alternative button presses.}
 
     println!("{}", summarize(day5::solve_part2(&buttons)));
-    // 38501760 is "not the right answer."
+    // 38501760 is "not the right answer." { It was the right answer. I had
+    // pasted it into the input box, and apparently got a stray newline that's
+    // not visible in the browser, but that confused AoC. }
 }
