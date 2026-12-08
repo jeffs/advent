@@ -44,7 +44,6 @@ impl Button {
             Self::App(a) => old * 10 + a,
             Self::Mul(a) => old * a,
             Self::Div(a) => old / a,
-            Self::Rep(a, b) if old == 0 && a == 0 => b,
             // TODO: divmod 10 instead of string conversion.
             Self::Rep(a, b) => old
                 .to_string()
@@ -59,8 +58,8 @@ impl Button {
 
 type Set = HashSet<u64>;
 
-fn extend(set: &mut Set, button: Button) {
-    set.extend(set.iter().map(|&n| button.press(n)).collect::<Set>());
+fn next(set: &Set, button: Button) -> Set {
+    set.iter().map(|&n| button.press(n)).collect()
 }
 
 /// Parses the input into a sequence of buttons.
@@ -81,14 +80,18 @@ pub fn parse(input: &str) -> Result<Vec<Button>, &str> {
 }
 
 #[must_use]
-pub fn solve_part1(buttons: &[Button]) -> HashSet<u64> {
-    let mut set = [0].into();
-    for _ in 0..3 {
-        for &button in buttons {
-            extend(&mut set, button);
-        }
+pub fn solve_part1_imp(buttons: &[Button], max_presses: usize) -> HashSet<u64> {
+    let mut set = Set::from([0]);
+    for _ in 0..max_presses {
+        let new = buttons.iter().flat_map(|&b| next(&set, b)).collect::<Set>();
+        set.extend(new);
     }
     set
+}
+
+#[must_use]
+pub fn solve_part1(buttons: &[Button]) -> HashSet<u64> {
+    solve_part1_imp(buttons, 3)
 }
 
 /// Converts structured solver output to a scalar answer.
@@ -102,16 +105,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parse_works() {
+    fn part1_works() {
         use Button::{App, Bksp, Div, Mul, Oct, Rep};
-        let got = parse("[9] [*9] [/2] [1->9] [oct] [bksp]").unwrap();
-        let want = [App(9), Mul(9), Div(2), Rep(1, 9), Oct, Bksp];
-        assert_eq!(got, want);
-    }
-
-    #[test]
-    fn solve_part1_works() {
         let buttons = parse("[9] [*9] [/2] [1->9] [oct] [bksp]").unwrap();
-        assert_eq!(summarize(solve_part1(&buttons)), 4268);
+        assert_eq!(buttons, [App(9), Mul(9), Div(2), Rep(1, 9), Oct, Bksp]);
+        assert_eq!(solve_part1_imp(&buttons, 0), Set::from([0]));
+        assert_eq!(solve_part1_imp(&buttons, 1), Set::from([0, 9]));
+        assert_eq!(summarize(solve_part1_imp(&buttons, 3)), 4268);
     }
 }

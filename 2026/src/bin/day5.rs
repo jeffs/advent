@@ -12,5 +12,7 @@ fn main() {
     let answer = summarize(numbers);
     println!("{answer}");
     // 2871 is too low. { I misunderstood the problem. }
-    // 33134734631714349 is too high.
+    //
+    // 33134734631714349 is too high. { Was accidentally taking the union of
+    // alternative button presses.}
 }
