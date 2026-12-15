@@ -162,6 +162,14 @@ impl fmt::Display for InstructionManual {
 
 #[must_use]
 pub fn solve_part1(manual: &InstructionManual) -> Light {
+    // While there's more than one light in the grid:
+    //   Find a corner.
+    //   Choose one of its borders.
+    //   Four times:
+    //     Walk the border until we hit another corner.
+    //     Walk the other corner's other border until we hit another corner.
+    //   Remove the walked lights (corners and borders) from the graph.
+    // The remaining light (if any) is the center of the grid.
     todo!()
 }
 
